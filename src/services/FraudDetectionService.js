@@ -1,6 +1,7 @@
 const EventEmitter = require('events');
 const voteRepository = require('../repositories/VoteRepository');
 const { calculateMean, calculateStandardDeviation, calculateZScore } = require('../utils/math');
+const streamService = require('./StreamService');
 
 class FraudDetectionService extends EventEmitter {
     constructor() {
@@ -37,24 +38,40 @@ class FraudDetectionService extends EventEmitter {
 
             if (newVotes.length > 0) {
                 console.log(`Found ${newVotes.length} new votes at ${new Date().toLocaleTimeString()}`);
-                
-                // Calculate historical baseline (all votes including new ones for current context)
-                const voteCounts = allVotes.map(v => v.vote_count);
-                const mean = calculateMean(voteCounts);
-                const stdDev = calculateStandardDeviation(voteCounts, mean);
 
-                for (const vote of newVotes) {
-                    const zScore = calculateZScore(vote.vote_count, mean, stdDev);
-                    
-                    if (Math.abs(zScore) > this.threshold) {
-                        console.warn(`[ANOMALY] Detected anomaly in vote ID: ${vote.id}, Z-Score: ${zScore.toFixed(2)}`);
-                        this.emit('anomaly', {
-                            ...vote,
-                            zScore,
-                            detectedAt: new Date().toISOString()
-                        });
+                // Historical baseline = all votes BEFORE these new ones
+                const historicalVotes = allVotes.filter(v => v.id <= this.lastCheckedId);
+
+                // Need at least 5 historical votes to compute a meaningful baseline
+                if (historicalVotes.length >= 5) {
+                    const voteCounts = historicalVotes.map(v => v.vote_count);
+                    const mean = calculateMean(voteCounts);
+                    const stdDev = calculateStandardDeviation(voteCounts, mean);
+
+                    console.log(`  Baseline: mean=${mean.toFixed(2)}, stdDev=${stdDev.toFixed(2)} (from ${historicalVotes.length} votes)`);
+
+                    for (const vote of newVotes) {
+                        const zScore = calculateZScore(vote.vote_count, mean, stdDev);
+                        console.log(`  Vote #${vote.id} (${vote.user_id}) count=${vote.vote_count} → Z-Score: ${zScore.toFixed(2)}`);
+
+                        if (Math.abs(zScore) > this.threshold) {
+                            console.warn(`[ANOMALY] Detected anomaly in vote ID: ${vote.id}, Z-Score: ${zScore.toFixed(2)}`);
+                            const anomalyData = {
+                                ...vote,
+                                zScore,
+                                detectedAt: new Date().toISOString()
+                            };
+                            this.emit('anomaly', anomalyData);
+                            streamService.broadcast('anomaly', anomalyData);
+                        }
+                        this.lastCheckedId = vote.id;
                     }
-                    this.lastCheckedId = vote.id;
+                } else {
+                    // Not enough history yet — just update lastCheckedId silently
+                    console.log(`  Not enough historical data yet (${historicalVotes.length} votes), skipping Z-Score check.`);
+                    for (const vote of newVotes) {
+                        this.lastCheckedId = vote.id;
+                    }
                 }
             }
         } catch (error) {

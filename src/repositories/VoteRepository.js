@@ -1,8 +1,7 @@
 const { createClient } = require('redis');
 
 /**
- * A simple in-memory mock of the Redis client for systems that don't have Redis installed.
- * Supports basic operations used in this project: connect, lRange, rPush, incr, expire, del.
+ * In-memory mock for systems without a running Redis server.
  */
 class RedisMock {
     constructor() {
@@ -12,10 +11,9 @@ class RedisMock {
     }
     async connect() { return Promise.resolve(); }
     on(event, cb) {}
-    
     async lRange(key, start, end) {
         const list = this.lists.get(key) || [];
-        return Promise.resolve(list.slice(start, end === -1 ? undefined : end + 1));
+        return Promise.resolve(end === -1 ? [...list] : list.slice(start, end + 1));
     }
     async rPush(key, value) {
         if (!this.lists.has(key)) this.lists.set(key, []);
@@ -40,36 +38,35 @@ class RedisMock {
 
 class VoteRepository {
     constructor() {
-        this.isMock = false;
-        try {
-            this.client = createClient({ url: 'redis://localhost:6379' });
-            this.client.on('error', (err) => {
-                if (!this.isMock) {
-                    console.error('Redis connection failed, switching to Mock.');
-                    this.client = new RedisMock();
-                    this.isMock = true;
-                    this.isConnected = true;
-                }
-            });
-        } catch (e) {
-            this.client = new RedisMock();
-            this.isMock = true;
-        }
-        
         this.listKey = 'votes_list';
+        this.client = null;
         this.isConnected = false;
     }
 
+    /**
+     * Connects to Redis or falls back to mock.
+     * Tries to connect with a 2-second timeout.
+     */
     async connect() {
         if (this.isConnected) return;
+
         try {
-            await this.client.connect();
+            const realClient = createClient({ url: 'redis://localhost:6379' });
+            
+            // Try connecting with a 2 second timeout
+            await Promise.race([
+                realClient.connect(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 2000))
+            ]);
+
+            this.client = realClient;
             this.isConnected = true;
-            console.log('Connected to Redis (Real or Mock)');
+            console.log('✅ Connected to Redis server');
         } catch (err) {
-            console.error('Initial Redis connect failed, using Mock.');
-            this.client = new RedisMock();
-            this.isMock = true;
+            // Fallback to in-memory mock
+            const mock = new RedisMock();
+            await mock.connect();
+            this.client = mock;
             this.isConnected = true;
         }
     }
@@ -82,8 +79,7 @@ class VoteRepository {
 
     async addVote(voteData) {
         await this.connect();
-        const jsonVote = JSON.stringify(voteData);
-        await this.client.rPush(this.listKey, jsonVote);
+        await this.client.rPush(this.listKey, JSON.stringify(voteData));
         return voteData;
     }
 

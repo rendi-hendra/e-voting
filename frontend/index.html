@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-Voting | Real-time Monitor</title>
+    <meta name="description" content="Dashboard monitoring suara e-voting secara real-time dengan deteksi anomali Z-Score." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- Connection Status Banner -->
+    <div id="connectionBanner" class="connection-banner disconnected">
+        <span id="connectionIcon">⚡</span>
+        <span id="connectionText">Menghubungkan ke server...</span>
+    </div>
+
+    <!-- Anomaly Alert Toast -->
+    <div id="anomalyToast" class="anomaly-toast hidden">
+        <div class="toast-icon">🚨</div>
+        <div class="toast-body">
+            <div class="toast-title">Anomali Terdeteksi!</div>
+            <div id="toastMessage" class="toast-message">Aktivitas tidak wajar ditemukan.</div>
+        </div>
+        <button class="toast-close" onclick="hideToast()">✕</button>
+    </div>
+
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">🗳️</span>
+                <div>
+                    <h1 class="logo-title">E-Voting Monitor</h1>
+                    <p class="logo-sub">Dashboard Real-time</p>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-chip">
+                    <span class="stat-label">Total Suara</span>
+                    <span id="totalVotes" class="stat-value">0</span>
+                </div>
+                <div class="stat-chip anomaly-chip">
+                    <span class="stat-label">Anomali</span>
+                    <span id="totalAnomalies" class="stat-value">0</span>
+                </div>
+                <div class="stat-chip" id="statusChip">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusLabel">Offline</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-grid">
+        <!-- Chart Card -->
+        <div class="card chart-card">
+            <div class="card-header">
+                <h2 class="card-title">📊 Grafik Suara Real-time</h2>
+                <span class="card-badge" id="chartBadge">Live</span>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="voteChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Vote Log Card -->
+        <div class="card log-card">
+            <div class="card-header">
+                <h2 class="card-title">📋 Log Suara Masuk</h2>
+                <button class="btn-clear" id="clearLogBtn" onclick="clearLog()">Bersihkan</button>
+            </div>
+            <div class="log-list-wrapper">
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">⏳</div>
+                    <p>Menunggu data vote masuk...</p>
+                </div>
+                <ul id="voteLogs" class="vote-list"></ul>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

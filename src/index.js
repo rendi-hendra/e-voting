@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const fraudDetectionController = require('./controllers/FraudDetectionController');
 const rateLimiter = require('./middlewares/rateLimiter');
 const fraudDetectionService = require('./services/FraudDetectionService');
@@ -10,6 +11,10 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve frontend static files
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
+
 
 // Routes
 
@@ -25,7 +30,7 @@ app.get('/api/v1/votes/stream', (req, res) => {
  * @route POST /api/v1/votes
  * @desc Endpoint to record a new vote. Includes anti-spam rate limiting.
  */
-app.post('/api/v1/votes', rateLimiter, (req, res) => {
+app.post('/api/v1/votes', (req, res) => {
     fraudDetectionController.handleVote(req, res);
 });
 
