@@ -1,0 +1,156 @@
+[
+    {
+        "id": 1,
+        "timestamp": "10:00:01",
+        "user_id": "user1",
+        "vote_count": 1,
+        "actual_label": "normal"
+    },
+    {
+        "id": 2,
+        "timestamp": "10:00:02",
+        "user_id": "user2",
+        "vote_count": 2,
+        "actual_label": "normal"
+    },
+    {
+        "id": 3,
+        "timestamp": "10:00:03",
+        "user_id": "user3",
+        "vote_count": 1,
+        "actual_label": "normal"
+    },
+    {
+        "id": 4,
+        "timestamp": "10:00:04",
+        "user_id": "user4",
+        "vote_count": 2,
+        "actual_label": "normal"
+    },
+    {
+        "id": 5,
+        "timestamp": "10:00:05",
+        "user_id": "user5",
+        "vote_count": 3,
+        "actual_label": "normal"
+    },
+    {
+        "id": 6,
+        "timestamp": "10:00:06",
+        "user_id": "user6",
+        "vote_count": 2,
+        "actual_label": "normal"
+    },
+    {
+        "id": 7,
+        "timestamp": "10:00:07",
+        "user_id": "user7",
+        "vote_count": 1,
+        "actual_label": "normal"
+    },
+    {
+        "id": 8,
+        "timestamp": "10:00:08",
+        "user_id": "user8",
+        "vote_count": 2,
+        "actual_label": "normal"
+    },
+    {
+        "id": 9,
+        "timestamp": "10:00:09",
+        "user_id": "user9",
+        "vote_count": 5,
+        "actual_label": "anomali"
+    },
+    {
+        "id": 10,
+        "timestamp": "10:00:10",
+        "user_id": "user9",
+        "vote_count": 6,
+        "actual_label": "anomali"
+    },
+    {
+        "id": 11,
+        "timestamp": "10:00:11",
+        "user_id": "user9",
+        "vote_count": 7,
+        "actual_label": "anomali"
+    },
+    {
+        "id": 12,
+        "timestamp": "10:00:12",
+        "user_id": "user10",
+        "vote_count": 2,
+        "actual_label": "normal"
+    },
+    {
+        "id": 13,
+        "timestamp": "10:00:13",
+        "user_id": "user11",
+        "vote_count": 1,
+        "actual_label": "normal"
+    },
+    {
+        "id": 14,
+        "timestamp": "10:00:14",
+        "user_id": "user12",
+        "vote_count": 10,
+        "actual_label": "anomali"
+    },
+    {
+        "id": 15,
+        "timestamp": "10:00:15",
+        "user_id": "user12",
+        "vote_count": 12,
+        "actual_label": "anomali"
+    },
+    {
+        "id": 16,
+        "timestamp": "10:00:16",
+        "user_id": "user12",
+        "vote_count": 15,
+        "actual_label": "anomali"
+    },
+    {
+        "id": 17,
+        "timestamp": "10:00:17",
+        "user_id": "user13",
+        "vote_count": 2,
+        "actual_label": "normal"
+    },
+    {
+        "id": 18,
+        "timestamp": "10:00:18",
+        "user_id": "user14",
+        "vote_count": 3,
+        "actual_label": "normal"
+    },
+    {
+        "id": 19,
+        "timestamp": "10:00:19",
+        "user_id": "user15",
+        "vote_count": 8,
+        "actual_label": "anomali"
+    },
+    {
+        "id": 20,
+        "timestamp": "10:00:20",
+        "user_id": "user16",
+        "vote_count": 1,
+        "actual_label": "normal"
+    },
+    {
+        "id": 21,
+        "timestamp": "16:57:37",
+        "user_id": "attacker_01",
+        "vote_count": 50,
+        "actual_label": "anomali"
+    },
+    {
+        "id": 22,
+        "timestamp": "17:04:55",
+        "user_id": "attacker_01",
+        "vote_count": 50,
+        "actual_label": "anomali"
+    }
+]
